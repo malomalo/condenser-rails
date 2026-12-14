@@ -11,7 +11,7 @@ wherever assets are compiled. Upgrading from an earlier version? See
 ``` ruby
 gem 'condenser-rails'
 gem 'sass-embedded'                     # Sass and SCSS
-gem 'lightningcss', '>= 1.33.0.2'       # the default CSS minifier
+gem 'lightningcss', '>= 1.33.0.3'       # the default CSS minifier
 ```
 
 Or alternatively `require 'condenser/railtie'` in your `config/application.rb`
@@ -216,9 +216,9 @@ exporter instance minifies (or not) by itself. It isn't used with a custom
 **`config.assets.sourcemap`**
 
 Sets condenser's `sourcemap` setting, whether a source map is written for each
-JavaScript bundle and how it's linked:
+JavaScript bundle and Sass stylesheet, and how it's linked:
 
-| Value | Map | `//# sourceMappingURL` comment | `SourceMap` header (development server) |
+| Value | Map | `sourceMappingURL` comment | `SourceMap` header (development server) |
 |---|---|---|---|
 | `false` (default) | no | no | no |
 | `true` | yes | yes | yes |
@@ -245,12 +245,15 @@ upload the maps yourself (e.g. with `sentry-cli sourcemaps upload`). There's no
 separate hidden mode. Use `true` or `:linked` for browsers and error trackers
 to fetch the map from your server.
 
-`rake assets:precompile` writes the map next to the bundle, as
-`application-<etag>.js.map`, and adds it to the manifest's `sourcemap` field;
-`assets:clean` keeps it and `assets:clobber` removes it. The development server
-serves it at the bundle's URL plus `.map`. The map covers Rolldown's minifying
-and a `:terser` `js_minifier`. The setting is part of the asset cache key and
-etag, so changing it rebuilds the bundles.
+`rake assets:precompile` writes the map next to the bundle or stylesheet, as
+`application-<etag>.js.map` or `application-<etag>.css.map`, and adds it to the
+manifest's `sourcemap` field; `assets:clean` keeps it and `assets:clobber`
+removes it. The development server serves it at the asset's URL plus `.map`.
+The map covers Rolldown's minifying and a `:terser` `js_minifier`. For CSS it
+covers the default `:lightning_css` `css_minifier`, so minified CSS maps back to
+its `.scss` sources (Lightning CSS maps each rule, not each declaration); a
+`:sass` `css_minifier` drops the map. The setting is part of the asset cache key
+and etag, so changing it rebuilds the assets.
 
 `config.assets.sourcemap` applies to any pipeline, including a custom
 `config.assets.pipeline`, since it's set on the environment.
@@ -297,7 +300,7 @@ HTTPS.
 - Requires Condenser 2.0, Ruby 3.3 or newer, Rails 8.0 or newer, and Node
   wherever assets are compiled.
 - Replace `gem 'sassc'` with `gem 'sass-embedded'`, and add
-  `gem 'lightningcss', '>= 1.33.0.2'` unless `config.assets.css_minifier` is
+  `gem 'lightningcss', '>= 1.33.0.3'` unless `config.assets.css_minifier` is
   `:sass` or `nil`.
 - JavaScript is bundled and minified by Rolldown by default. `:uglify` is
   removed; `:terser` still works, and turns Rolldown's minifier off.

@@ -22,6 +22,6 @@ Gem::Specification.new do |s|
   s.add_development_dependency "rake"
   s.add_development_dependency "byebug"
   s.add_development_dependency "sass-embedded"
-  s.add_development_dependency "lightningcss", ">= 1.33.0.2"
+  s.add_development_dependency "lightningcss", ">= 1.33.0.3"
   s.add_development_dependency "minitest-reporters"
 end
